@@ -1,0 +1,6 @@
+{
+  "name": "SeñorIA App",
+  "description": "Curso básico para aprender a crear apps con inteligencia artificial.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

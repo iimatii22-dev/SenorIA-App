@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-gold-400: #E2BE64;
+  --color-gold-500: #D4AF37;
+  --color-gold-600: #C99A2E;
+  --color-black-base: #070707;
+  --color-black-surface: #121212;
+  --color-black-card: #171717;
+  --color-text-main: #F3F0E8;
+  --color-text-sec: #B5B1A8;
+  --color-text-muted: #7A766E;
+  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Inter', sans-serif;
+}
