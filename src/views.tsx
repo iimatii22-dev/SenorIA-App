@@ -1,8 +1,18 @@
-import { CheckCircle2, ArrowRight, HelpCircle, Crown, Layers, Megaphone, MessageCircle, Wrench, RefreshCcw, ChevronLeft, Plus, Minus, Database, Rocket, Users } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, ArrowRight, HelpCircle, Crown, Layers, Megaphone, MessageCircle, Wrench, RefreshCcw, ChevronLeft, Plus, Minus, Database, Rocket, Users, Download } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { lessons } from './data';
 import { TopHat, GoldParticles } from './components';
 import { ViewState } from './types';
+
+// Add type for beforeinstallprompt event
+interface BeforeInstallPromptEvent extends Event {
+  readonly platforms: Array<string>;
+  readonly userChoice: Promise<{
+    outcome: 'accepted' | 'dismissed',
+    platform: string
+  }>;
+  prompt(): Promise<void>;
+}
 
 export function Onboarding({ onComplete }: { onComplete: (name: string) => void }) {
   const [name, setName] = useState('');
@@ -137,6 +147,56 @@ export function SkoolUpsell({ setView, userName }: { setView: (v: ViewState) => 
 export function Profile({ watched, setView }: { watched: number[], setView: (v: ViewState) => void }) {
   const progress = Math.round((watched.length / lessons.length) * 100);
 
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstallable, setIsInstallable] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+  const [showIOSModal, setShowIOSModal] = useState(false);
+
+  useEffect(() => {
+    // Check if it's already installed (standalone mode)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+    if (isStandalone) {
+      return;
+    }
+
+    // Check for iOS
+    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+    setIsIOS(isIosDevice);
+
+    if (isIosDevice) {
+      setIsInstallable(true);
+    }
+
+    // Listen for beforeinstallprompt for Android/Desktop
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      setIsInstallable(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (isIOS) {
+      setShowIOSModal(true);
+      return;
+    }
+
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+        setIsInstallable(false);
+      }
+    }
+  };
+
   return (
     <div className="p-6 animate-in fade-in duration-300 font-sans">
       <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 mb-6 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">Mi Perfil</h2>
@@ -172,7 +232,7 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
         </div>
       </div>
 
-      <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6">
+      <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6 mb-6">
         <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-5">Soporte Ejecutivo</h3>
         <div className="space-y-3">
           <a href="https://wa.link/qldgpc" target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-black-surface transition-colors border border-text-muted/10 bg-black-surface">
@@ -191,6 +251,44 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
           </button>
         </div>
       </div>
+      
+      {isInstallable && (
+        <div className="bg-black-card border border-gold-500/10 rounded-2xl p-6 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-gold-500 shadow-[0_0_10px_rgba(212,175,55,0.4)]"></div>
+          <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-4">Aplicación Nativa</h3>
+          <p className="text-xs text-text-sec leading-relaxed mb-5">
+            Instalá SeñorIA en tu dispositivo para acceder más rápido a tus clases.
+          </p>
+          <button 
+            onClick={handleInstallClick}
+            className="w-full flex items-center justify-center gap-2 p-4 rounded-xl hover:bg-black-surface transition-colors border border-gold-500/20 text-gold-500 font-bold uppercase tracking-widest text-xs"
+          >
+            <Download className="w-4 h-4" />
+            Instalar SeñorIA App
+          </button>
+        </div>
+      )}
+
+      {/* iOS Install Modal */}
+      {showIOSModal && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-black-card border border-gold-500/30 rounded-2xl p-6 max-w-sm w-full text-center shadow-[0_0_30px_rgba(0,0,0,0.8)] relative">
+            <div className="mx-auto w-16 h-16 bg-black-base rounded-full flex items-center justify-center border border-gold-500/20 mb-4">
+              <TopHat className="w-8 h-8 text-gold-500" />
+            </div>
+            <h3 className="font-serif text-lg text-gold-500 font-bold mb-3 uppercase tracking-wide">Instalar SeñorIA</h3>
+            <p className="font-sans text-sm text-text-sec leading-relaxed mb-6">
+              Para instalar SeñorIA App en tu dispositivo iOS: tocá <strong>Compartir</strong> en el navegador y elegí <strong>"Agregar a pantalla de inicio"</strong>.
+            </p>
+            <button 
+              onClick={() => setShowIOSModal(false)}
+              className="w-full py-4 bg-gold-500 hover:bg-gold-400 text-black-base font-bold uppercase tracking-widest text-xs rounded-xl transition-all"
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
