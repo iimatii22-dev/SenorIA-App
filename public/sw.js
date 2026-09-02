@@ -1,4 +1,5 @@
-const CACHE_NAME = 'senoria-v1';
+const CACHE_NAME = 'senoria-v3';
+
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -32,24 +33,37 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Do not cache or intercept Vimeo videos
+  if (event.request.method !== 'GET') return;
+  
+  // Bypass cache for standard navigation requests (like index.html) to ensure we always get the latest JS bundle hash
+  if (event.request.mode === 'navigate' || event.request.url.endsWith('index.html') || event.request.url === self.location.origin + '/') {
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        // Cache the fresh index.html
+        const responseClone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+        return response;
+      }).catch(() => {
+        return caches.match(event.request).then(res => res || caches.match('/index.html'));
+      })
+    );
+    return;
+  }
+
+  // Do not intercept Vimeo videos
   if (event.request.url.includes('vimeo.com')) {
     return;
   }
-  
-  if (event.request.method !== 'GET') return;
 
+  // Cache-first for static assets (images, hashed JS/CSS files)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
-      
       return fetch(event.request).then((response) => {
-        // Optionally cache more things, but we'll keep it simple
         return response;
       }).catch(() => {
-        // If offline and not in cache, fallback
         return caches.match('/index.html');
       });
     })
