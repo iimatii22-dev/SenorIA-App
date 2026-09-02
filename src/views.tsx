@@ -2,7 +2,7 @@ import { CheckCircle2, ArrowRight, HelpCircle, Crown, Layers, Megaphone, Message
 import { useState, useEffect } from 'react';
 import { lessons } from './data';
 import { TopHat, GoldParticles } from './components';
-import { ViewState } from './types';
+import { ViewState, GreetingPreference, AppState } from './types';
 
 // Add type for beforeinstallprompt event
 interface BeforeInstallPromptEvent extends Event {
@@ -14,12 +14,13 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
-export function Onboarding({ onComplete }: { onComplete: (name: string) => void }) {
+export function Onboarding({ onComplete }: { onComplete: (name: string, pref: GreetingPreference) => void }) {
   const [name, setName] = useState('');
+  const [pref, setPref] = useState<GreetingPreference>('neutral');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim()) onComplete(name.trim());
+    if (name.trim()) onComplete(name.trim(), pref);
   };
 
   return (
@@ -33,26 +34,52 @@ export function Onboarding({ onComplete }: { onComplete: (name: string) => void 
         <h1 className="font-serif text-3xl font-bold mb-3 uppercase text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">
           ¿CÓMO TE LLAMÁS?
         </h1>
-        <p className="font-sans text-text-sec text-sm mb-10 font-light leading-relaxed">
+        <p className="font-sans text-text-sec text-sm mb-8 font-light leading-relaxed">
           Tu primer paso dentro de SeñorIA.
         </p>
-
-        <form onSubmit={handleSubmit} className="w-full space-y-6">
+        <form onSubmit={handleSubmit} className="w-full flex flex-col items-center">
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Escribí tu nombre"
-            className="w-full bg-black-surface border border-gold-500/20 text-text-main font-sans text-center text-lg py-4 rounded-xl focus:outline-none focus:border-gold-500 focus:shadow-[0_0_10px_rgba(212,175,55,0.1)] transition-all placeholder:text-text-muted"
+            className="w-full bg-black-surface border-b-2 border-gold-500/30 text-center text-xl font-sans text-text-main p-4 focus:outline-none focus:border-gold-500 transition-colors placeholder:text-text-muted/30 mb-8"
+            placeholder="Tu nombre"
+            required
             autoFocus
           />
-          <button
-            type="submit"
-            disabled={!name.trim()}
-            className="w-full min-h-[48px] py-4 bg-gold-500 hover:bg-gold-400 disabled:bg-black-card disabled:border disabled:border-text-muted/10 disabled:text-text-muted text-black-base font-sans font-bold uppercase tracking-widest rounded-xl transition-all shadow-[0_0_15px_rgba(212,175,55,0.1)] disabled:shadow-none active:scale-[0.98] flex items-center justify-center"
-          >
-            Continuar
-          </button>
+
+          {name.trim() && (
+            <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-300">
+              <p className="font-sans text-text-sec text-xs mb-4">¿Cómo preferís que te saludemos?</p>
+              <div className="flex flex-col gap-2 mb-10 w-full">
+                {[
+                  { id: 'masculine', label: 'Bienvenido' },
+                  { id: 'feminine', label: 'Bienvenida' },
+                  { id: 'neutral', label: 'Prefiero no decirlo' }
+                ].map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setPref(option.id as GreetingPreference)}
+                    className={`w-full p-3 border rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${
+                      pref === option.id
+                        ? 'border-gold-500 text-gold-500 bg-gold-500/10'
+                        : 'border-text-muted/20 text-text-muted hover:border-gold-500/50 hover:text-text-main'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-gold-500 text-black-base font-bold font-sans p-4 rounded-xl shadow-[0_0_15px_rgba(212,175,55,0.1)] hover:bg-gold-400 active:scale-[0.98] transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2"
+              >
+                Comenzar <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </form>
       </div>
     </div>
@@ -144,41 +171,31 @@ export function SkoolUpsell({ setView, userName }: { setView: (v: ViewState) => 
   );
 }
 
-export function Profile({ watched, setView }: { watched: number[], setView: (v: ViewState) => void }) {
-  const progress = Math.round((watched.length / lessons.length) * 100);
-
+export function Profile({ appState, updateState, setView }: { appState: AppState, updateState: (updates: Partial<AppState>) => void, setView: (v: ViewState) => void }) {
+  const progress = Math.round((appState.completedLessonIds.length / lessons.length) * 100);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstallable, setIsInstallable] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
   const [showIOSModal, setShowIOSModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
 
   useEffect(() => {
-    // Check if it's already installed (standalone mode)
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
     if (isStandalone) {
       return;
     }
-
-    // Check for iOS
     const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
     setIsIOS(isIosDevice);
-
     if (isIosDevice) {
       setIsInstallable(true);
     }
-
-    // Listen for beforeinstallprompt for Android/Desktop
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       setIsInstallable(true);
     };
-
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    };
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
   }, []);
 
   const handleInstallClick = async () => {
@@ -186,7 +203,6 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
       setShowIOSModal(true);
       return;
     }
-
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
@@ -197,10 +213,20 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
     }
   };
 
-  return (
-    <div className="p-6 animate-in fade-in duration-300 font-sans">
-      <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 mb-6 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">Mi Perfil</h2>
+  const handleReset = () => {
+    updateState({
+      completedLessonIds: [],
+      lastLessonId: null,
+      clubUnlocked: false
+    });
+    setShowResetModal(false);
+    setView('home');
+  };
 
+  return (
+    <div className="p-6 animate-in fade-in duration-300 font-sans pb-24">
+      <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 mb-6 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">Mi Perfil</h2>
+      
       <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6 mb-6">
         <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-5">Progreso del Curso</h3>
         <div className="flex items-center gap-6">
@@ -227,9 +253,43 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
           </div>
           <div>
             <p className="text-xs text-text-sec mb-1">Lecciones completadas</p>
-            <p className="font-bold text-lg text-text-main">{watched.length} <span className="text-text-muted text-sm font-normal">de {lessons.length}</span></p>
+            <p className="font-bold text-lg text-text-main">{appState.completedLessonIds.length} <span className="text-text-muted text-sm font-normal">de {lessons.length}</span></p>
           </div>
         </div>
+      </div>
+
+      <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6 mb-6">
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-5">Datos de aprendizaje</h3>
+        
+        <div className="mb-6">
+          <p className="text-xs text-text-sec mb-3">¿Cómo preferís que te saludemos?</p>
+          <div className="flex gap-2">
+            {[
+              { id: 'masculine', label: 'Bienvenido' },
+              { id: 'feminine', label: 'Bienvenida' },
+              { id: 'neutral', label: 'Neutral' }
+            ].map((option) => (
+              <button
+                key={option.id}
+                onClick={() => updateState({ greetingPreference: option.id as GreetingPreference })}
+                className={`flex-1 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${
+                  appState.greetingPreference === option.id
+                    ? 'border border-gold-500 text-gold-500 bg-gold-500/10'
+                    : 'border border-text-muted/20 text-text-muted hover:border-gold-500/50 hover:text-text-main'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button 
+          onClick={() => setShowResetModal(true)} 
+          className="w-full flex items-center justify-center p-3 rounded-xl border border-text-muted/20 text-text-muted hover:text-text-main hover:bg-black-surface hover:border-text-muted/40 transition-colors text-xs font-bold uppercase tracking-widest"
+        >
+          Reiniciar mi progreso
+        </button>
       </div>
 
       <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6 mb-6">
@@ -269,7 +329,6 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
         </div>
       )}
 
-      {/* iOS Install Modal */}
       {showIOSModal && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-black-card border border-gold-500/30 rounded-2xl p-6 max-w-sm w-full text-center shadow-[0_0_30px_rgba(0,0,0,0.8)] relative">
@@ -286,6 +345,31 @@ export function Profile({ watched, setView }: { watched: number[], setView: (v: 
             >
               Entendido
             </button>
+          </div>
+        </div>
+      )}
+
+      {showResetModal && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-black-card border border-gold-500/30 rounded-2xl p-6 max-w-sm w-full text-center shadow-[0_0_30px_rgba(0,0,0,0.8)] relative">
+            <h3 className="font-serif text-lg text-gold-500 font-bold mb-3 uppercase tracking-wide">¿Reiniciar el curso?</h3>
+            <p className="font-sans text-sm text-text-sec leading-relaxed mb-6">
+              Se borrará tu progreso, se volverá a bloquear el Club y vas a empezar desde la primera lección.
+            </p>
+            <div className="flex gap-3">
+              <button 
+                onClick={() => setShowResetModal(false)}
+                className="flex-1 py-3 border border-text-muted/20 text-text-muted hover:text-text-main hover:bg-black-surface rounded-xl font-bold uppercase tracking-widest text-xs transition-all"
+              >
+                Cancelar
+              </button>
+              <button 
+                onClick={handleReset}
+                className="flex-1 py-3 bg-red-900/40 border border-red-500/30 text-red-500 hover:bg-red-900/60 rounded-xl font-bold uppercase tracking-widest text-xs transition-all"
+              >
+                Sí, reiniciar
+              </button>
+            </div>
           </div>
         </div>
       )}

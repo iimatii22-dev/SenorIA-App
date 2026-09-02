@@ -32,8 +32,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Do not cache or intercept Google Drive videos
-  if (event.request.url.includes('drive.google.com')) {
+  // Do not cache or intercept Vimeo videos
+  if (event.request.url.includes('vimeo.com')) {
     return;
   }
   

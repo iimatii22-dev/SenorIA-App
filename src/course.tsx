@@ -1,18 +1,38 @@
 import { PlayCircle, CheckCircle2, ChevronRight, Trophy, ChevronLeft, Video } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { lessons } from './data';
-import { ViewState } from './types';
+import { ViewState, AppState } from './types';
+import { Crown } from 'lucide-react';
 import { TopHat } from './components';
 
-export function Home({ setView, watched, userName }: { setView: (v: ViewState) => void, watched: number[], userName: string }) {
-  const progress = Math.round((watched.length / lessons.length) * 100);
+export function Home({ setView, appState, greeting, setCurrentLesson }: { setView: (v: ViewState) => void, appState: AppState, greeting: string, setCurrentLesson: (id: number, replace?: boolean) => void }) {
+  const progress = Math.round((appState.completedLessonIds.length / lessons.length) * 100);
+  const nextLessonId = appState.lastLessonId;
+  const nextLesson = nextLessonId ? lessons.find(l => l.id === nextLessonId) : null;
+
 
   return (
     <div className="p-6 animate-in fade-in duration-300 pb-8 font-sans">
       <div className="mb-8">
-        <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">Bienvenido, {userName || 'Creador'}</h2>
+        <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">{greeting}, {appState.userName || 'Creador'}</h2>
         <p className="font-sans text-text-sec mt-2 font-light text-sm leading-relaxed">Tu camino para crear con inteligencia artificial.</p>
       </div>
+
+      {nextLesson && progress < 100 && (
+        <div className="mb-8">
+          <div className="p-5 bg-black-surface border border-gold-500/20 rounded-2xl relative overflow-hidden shadow-[0_0_15px_rgba(212,175,55,0.05)]">
+            <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-3">Continuar donde quedaste</h3>
+            <p className="text-sm text-text-main font-semibold mb-4">{nextLesson.title}</p>
+            <button
+              onClick={() => setCurrentLesson(nextLesson.id)}
+              className="w-full flex items-center justify-between p-3 bg-black-card border border-gold-500/30 rounded-xl hover:bg-gold-500/10 transition-colors"
+            >
+              <span className="text-gold-500 text-xs font-bold uppercase tracking-widest">Continuar con la clase</span>
+              <PlayCircle className="text-gold-500 w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="p-6 bg-black-card border border-text-muted/10 rounded-2xl mb-10 relative overflow-hidden shadow-[0_0_20px_rgba(0,0,0,0.5)]">
         <div className="absolute top-0 left-0 w-1 h-full bg-gold-500 shadow-[0_0_10px_rgba(212,175,55,0.4)]"></div>
@@ -67,7 +87,7 @@ export function Home({ setView, watched, userName }: { setView: (v: ViewState) =
   );
 }
 
-export function CourseList({ setView, watched, setCurrentLesson }: { setView: (v: ViewState) => void, watched: number[], setCurrentLesson: (id: number) => void }) {
+export function CourseList({ setView, watched, setCurrentLesson }: { setView: (v: ViewState) => void, watched: number[], setCurrentLesson: (id: number, replace?: boolean) => void }) {
   return (
     <div className="p-6 animate-in fade-in duration-300 pb-8 font-sans">
       <div className="mb-6">
@@ -110,7 +130,7 @@ export function CourseList({ setView, watched, setCurrentLesson }: { setView: (v
   );
 }
 
-export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurrentLesson }: { lessonId: number | null, setView: (v: ViewState) => void, markWatched: (id: number) => void, watched: number[], setCurrentLesson: (id: number) => void }) {
+export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurrentLesson }: { lessonId: number | null, setView: (v: ViewState) => void, markWatched: (id: number) => void, watched: number[], setCurrentLesson: (id: number, replace?: boolean) => void }) {
   const lesson = lessons.find(l => l.id === lessonId) || lessons[0];
   const currentIndex = lessons.findIndex(l => l.id === lesson.id);
   const isLast = currentIndex === lessons.length - 1;
@@ -130,13 +150,13 @@ export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurren
     if (isLast) {
       setView('skool');
     } else {
-      setCurrentLesson(lessons[currentIndex + 1].id);
+      setCurrentLesson(lessons[currentIndex + 1].id, true);
     }
   };
 
   const handlePrev = () => {
     if (currentIndex > 0) {
-      setCurrentLesson(lessons[currentIndex - 1].id);
+      setCurrentLesson(lessons[currentIndex - 1].id, true);
     }
   };
 
@@ -167,8 +187,7 @@ export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurren
       </div>
 
       <div 
-        className="w-[calc(100%-1.5rem)] mx-auto mt-4 bg-black rounded-xl border border-gold-500/10 overflow-hidden shadow-[0_0_20px_rgba(0,0,0,0.5)] shrink-0 relative"
-        style={{ aspectRatio: '4/3', maxHeight: '500px' }}
+        className="w-[calc(100%-1.5rem)] mx-auto mt-4 bg-black rounded-2xl border border-gold-500/10 overflow-hidden shadow-[0_0_20px_rgba(0,0,0,0.5)] shrink-0 relative aspect-video"
       >
         {/* Error State */}
         {iframeError && (
@@ -198,12 +217,13 @@ export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurren
         {!iframeError && (
           <iframe
             key={lesson.id} // Ensures iframe fully reloads when lesson changes
-            className={`w-full h-full transition-opacity duration-500 ${iframeLoaded ? 'opacity-100' : 'opacity-0'}`}
-            src={`https://drive.google.com/file/d/${lesson.videoId}/preview`}
-            title={`SeñorIA — ${lesson.title}`}
-            loading="lazy"
-            allow="autoplay; fullscreen"
+            className={`w-full h-full absolute top-0 left-0 transition-opacity duration-500 ${iframeLoaded ? 'opacity-100' : 'opacity-0'}`}
+            src={`https://player.vimeo.com/video/${lesson.videoId}?badge=0&autopause=0&player_id=0&app_id=58479`}
+            title={`CLASE ${lesson.id}`}
+            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
             allowFullScreen
+            frameBorder="0"
+            referrerPolicy="strict-origin-when-cross-origin"
             onLoad={() => setIframeLoaded(true)}
             onError={() => setIframeError(true)}
           ></iframe>
