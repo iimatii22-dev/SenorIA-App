@@ -222,8 +222,6 @@ export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurren
             title={`CLASE ${lesson.id}`}
             allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
             allowFullScreen
-            webkitAllowFullScreen
-            mozAllowFullScreen
             frameBorder="0"
             referrerPolicy="strict-origin-when-cross-origin"
             onLoad={() => setIframeLoaded(true)}
