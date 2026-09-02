@@ -14,13 +14,12 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
-export function Onboarding({ onComplete }: { onComplete: (name: string, pref: GreetingPreference) => void }) {
+export function Onboarding({ onComplete }: { onComplete: (name: string) => void }) {
   const [name, setName] = useState('');
-  const [pref, setPref] = useState<GreetingPreference>('neutral');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name.trim()) onComplete(name.trim(), pref);
+    if (name.trim()) onComplete(name.trim());
   };
 
   return (
@@ -50,28 +49,6 @@ export function Onboarding({ onComplete }: { onComplete: (name: string, pref: Gr
 
           {name.trim() && (
             <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-300">
-              <p className="font-sans text-text-sec text-xs mb-4">¿Cómo preferís que te saludemos?</p>
-              <div className="flex flex-col gap-2 mb-10 w-full">
-                {[
-                  { id: 'masculine', label: 'Bienvenido' },
-                  { id: 'feminine', label: 'Bienvenida' },
-                  { id: 'neutral', label: 'Prefiero no decirlo' }
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setPref(option.id as GreetingPreference)}
-                    className={`w-full p-3 border rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${
-                      pref === option.id
-                        ? 'border-gold-500 text-gold-500 bg-gold-500/10'
-                        : 'border-text-muted/20 text-text-muted hover:border-gold-500/50 hover:text-text-main'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-
               <button
                 type="submit"
                 className="w-full bg-gold-500 text-black-base font-bold font-sans p-4 rounded-xl shadow-[0_0_15px_rgba(212,175,55,0.1)] hover:bg-gold-400 active:scale-[0.98] transition-all uppercase tracking-widest text-sm flex items-center justify-center gap-2"
@@ -259,37 +236,43 @@ export function Profile({ appState, updateState, setView }: { appState: AppState
       </div>
 
       <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6 mb-6">
-        <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-5">Datos de aprendizaje</h3>
+        <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-5">Configuración</h3>
         
         <div className="mb-6">
-          <p className="text-xs text-text-sec mb-3">¿Cómo preferís que te saludemos?</p>
-          <div className="flex gap-2">
-            {[
-              { id: 'masculine', label: 'Bienvenido' },
-              { id: 'feminine', label: 'Bienvenida' },
-              { id: 'neutral', label: 'Neutral' }
-            ].map((option) => (
-              <button
-                key={option.id}
-                onClick={() => updateState({ greetingPreference: option.id as GreetingPreference })}
-                className={`flex-1 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${
-                  appState.greetingPreference === option.id
-                    ? 'border border-gold-500 text-gold-500 bg-gold-500/10'
-                    : 'border border-text-muted/20 text-text-muted hover:border-gold-500/50 hover:text-text-main'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <p className="text-xs text-text-sec mb-2">Tu nombre</p>
+          <input
+            type="text"
+            value={appState.userName}
+            onChange={(e) => updateState({ userName: e.target.value })}
+            className="w-full bg-black-surface border border-gold-500/30 text-text-main font-sans p-3 rounded-xl focus:outline-none focus:border-gold-500 transition-colors"
+            placeholder="Tu nombre"
+          />
         </div>
 
-        <button 
-          onClick={() => setShowResetModal(true)} 
-          className="w-full flex items-center justify-center p-3 rounded-xl border border-text-muted/20 text-text-muted hover:text-text-main hover:bg-black-surface hover:border-text-muted/40 transition-colors text-xs font-bold uppercase tracking-widest"
-        >
-          Reiniciar mi progreso
-        </button>
+        <div className="flex flex-col gap-3">
+          <button 
+            onClick={() => setShowResetModal(true)} 
+            className="w-full flex items-center justify-center p-3 rounded-xl border border-text-muted/20 text-text-muted hover:text-text-main hover:bg-black-surface hover:border-text-muted/40 transition-colors text-xs font-bold uppercase tracking-widest"
+          >
+            Reiniciar mi progreso
+          </button>
+          
+          <button 
+            onClick={() => {
+              updateState({
+                userName: '',
+                completedLessonIds: [],
+                lastLessonId: null,
+                clubUnlocked: false,
+                onboardingCompleted: false
+              });
+              setView('onboarding');
+            }} 
+            className="w-full flex items-center justify-center p-3 rounded-xl border border-red-500/20 text-red-500/70 hover:text-red-500 hover:bg-red-900/10 hover:border-red-500/40 transition-colors text-xs font-bold uppercase tracking-widest"
+          >
+            Cerrar Sesión
+          </button>
+        </div>
       </div>
 
       <div className="bg-black-card border border-text-muted/10 rounded-2xl p-6 mb-6">

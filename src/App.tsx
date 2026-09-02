@@ -155,10 +155,9 @@ export default function App() {
     }
   };
 
-  const handleOnboardingComplete = (name: string, preference: GreetingPreference) => {
+  const handleOnboardingComplete = (name: string) => {
     updateState({ 
-      userName: name, 
-      greetingPreference: preference,
+      userName: name,
       onboardingCompleted: true 
     });
     window.history.replaceState(null, '', '#/home');
@@ -183,8 +182,6 @@ export default function App() {
   };
 
   const getGreeting = () => {
-    if (appState.greetingPreference === 'masculine') return 'Bienvenido';
-    if (appState.greetingPreference === 'feminine') return 'Bienvenida';
     return 'Hola';
   };
 
@@ -197,7 +194,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-black-base text-text-main font-sans max-w-md mx-auto relative overflow-hidden md:border-x md:border-gold-500/10 md:shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+    <div className="flex flex-col h-[100dvh] bg-black-base text-text-main font-sans w-full lg:max-w-md mx-auto relative overflow-hidden lg:border-x lg:border-gold-500/10 lg:shadow-[0_0_50px_rgba(0,0,0,0.5)]">
       {view !== 'video' && <TopBar view={view} onProfileClick={() => handleSetView('profile')} />}
       
       {showUnlockSnack && (

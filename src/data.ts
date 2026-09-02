@@ -6,7 +6,7 @@ export const lessons: Lesson[] = [
     title: "Introducción y Fundamentos",
     description: "Comprendé las bases de la creación de aplicaciones impulsadas por Inteligencia Artificial y la mentalidad SeñorIA.",
     videoId: "1222506815",
-    duration: "10:00",
+    duration: "12:00",
     thumbnail: "/intro.png"
   },
   {
@@ -14,7 +14,7 @@ export const lessons: Lesson[] = [
     title: "Investigación",
     description: "Definí y estructurá la idea de tu aplicación antes de escribir una sola línea de código o prompt.",
     videoId: "1223215572",
-    duration: "12:00",
+    duration: "25:00",
     thumbnail: "/investigacion.png"
   },
   {
@@ -22,7 +22,7 @@ export const lessons: Lesson[] = [
     title: "Creación",
     description: "Paso a paso: cómo dar vida a la primera versión de tu mini-app usando herramientas de Inteligencia Artificial.",
     videoId: "1223214158",
-    duration: "15:00",
+    duration: "10:00",
     thumbnail: "/creacion.png"
   },
   {
@@ -30,7 +30,7 @@ export const lessons: Lesson[] = [
     title: "Refinamiento",
     description: "Mejorá la interfaz y experiencia de usuario de tu aplicación aplicando los principios de SeñorIA.",
     videoId: "1223210303",
-    duration: "18:00",
+    duration: "16:00",
     thumbnail: "/refinamiento.png"
   },
   {
@@ -38,7 +38,7 @@ export const lessons: Lesson[] = [
     title: "Refinamiento 2",
     description: "Iterando funciones: cómo ajustar la lógica y pulir los detalles clave de la herramienta.",
     videoId: "1223210301",
-    duration: "14:00",
+    duration: "15:00",
     thumbnail: "/refinamiento.png"
   },
   {
@@ -46,7 +46,7 @@ export const lessons: Lesson[] = [
     title: "Refinamiento 3",
     description: "Toques finales para una app completamente funcional, profesional y lista para el mercado.",
     videoId: "1223210302",
-    duration: "11:00",
+    duration: "30:00",
     thumbnail: "/refinamiento.png"
   },
   {
@@ -54,7 +54,7 @@ export const lessons: Lesson[] = [
     title: "Distribución y entrega",
     description: "Desplegá tu aplicación en la web y preparala para ser presentada al mundo. Tu último paso hacia El Salón.",
     videoId: "1223210304",
-    duration: "09:00",
+    duration: "40:00",
     thumbnail: "/distribucion.png"
   }
 ];

@@ -14,7 +14,7 @@ export function Home({ setView, appState, greeting, setCurrentLesson }: { setVie
   return (
     <div className="p-6 animate-in fade-in duration-300 pb-8 font-sans">
       <div className="mb-8">
-        <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">{greeting}, {appState.userName || 'Creador'}</h2>
+        <h2 className="font-serif text-2xl font-bold uppercase tracking-wide text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)]">Hola, {appState.userName || 'Creador'}</h2>
         <p className="font-sans text-text-sec mt-2 font-light text-sm leading-relaxed">Tu camino para crear con inteligencia artificial.</p>
       </div>
 
@@ -71,8 +71,8 @@ export function Home({ setView, appState, greeting, setCurrentLesson }: { setVie
               </div>
             </div>
             <div className="flex-1 min-w-0 pr-2">
-              <h4 className="font-sans font-semibold text-text-main text-sm truncate">{lesson.title}</h4>
-              <p className="text-xs text-text-sec mt-1 line-clamp-2 leading-relaxed">{lesson.description}</p>
+              <h4 className="font-sans font-semibold text-text-main text-sm truncate mb-1">{lesson.title}</h4>
+              <p className="text-[10px] text-text-sec flex items-center gap-1.5 font-medium"><Video className="w-3 h-3" /> {lesson.duration} minutos</p>
             </div>
           </div>
         ))}
@@ -117,7 +117,7 @@ export function CourseList({ setView, watched, setCurrentLesson }: { setView: (v
                   <h4 className="font-semibold text-text-main text-sm leading-snug line-clamp-2">{lesson.title}</h4>
                   {isWatched && <CheckCircle2 className="text-gold-500 w-5 h-5 shrink-0" />}
                 </div>
-                <p className="text-xs text-text-sec mb-3">{lesson.duration}</p>
+                <p className="text-xs text-text-sec mb-3 font-medium flex items-center gap-1.5"><Video className="w-3.5 h-3.5" /> {lesson.duration} minutos</p>
                 <span className={`text-[9px] font-bold tracking-widest uppercase px-2 py-1 rounded border ${isWatched ? 'text-gold-500 bg-gold-500/5 border-gold-500/20' : 'text-text-muted bg-black-surface border-text-muted/10'}`}>
                   {isWatched ? 'Completado' : 'Pendiente'}
                 </span>
@@ -235,10 +235,14 @@ export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurren
           <span className="block text-[10px] font-bold uppercase tracking-widest text-text-muted mb-3">
             Módulo 1 · Lección {currentIndex + 1} de {lessons.length}
           </span>
-          <h1 className="font-serif text-2xl font-bold text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)] leading-tight mb-4 flex items-center gap-2">
+          <h1 className="font-serif text-2xl font-bold text-gold-500 drop-shadow-[0_0_5px_rgba(212,175,55,0.2)] leading-tight mb-2 flex items-center gap-2">
             {lesson.title}
             {isWatched && <CheckCircle2 className="text-gold-500 w-5 h-5 shrink-0" />}
           </h1>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gold-500/80 mb-4 flex items-center gap-1.5">
+            <Video className="w-3.5 h-3.5" />
+            Duración: {lesson.duration} minutos
+          </p>
           <p className="text-text-sec text-sm leading-relaxed">
             {lesson.description}
           </p>
