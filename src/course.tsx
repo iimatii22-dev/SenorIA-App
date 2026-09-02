@@ -96,7 +96,7 @@ export function CourseList({ setView, watched, setCurrentLesson }: { setView: (v
       </div>
       <div className="space-y-4">
         {lessons.map((lesson) => {
-          const isWatched = watched.includes(lesson.id);
+          const isWatched = (watched || []).includes(lesson.id);
           return (
             <button
               key={lesson.id}
@@ -134,8 +134,8 @@ export function VideoPlayer({ lessonId, setView, markWatched, watched, setCurren
   const lesson = lessons.find(l => l.id === lessonId) || lessons[0];
   const currentIndex = lessons.findIndex(l => l.id === lesson.id);
   const isLast = currentIndex === lessons.length - 1;
-  const isWatched = watched.includes(lesson.id);
-  const progress = Math.round((watched.length / lessons.length) * 100);
+  const isWatched = (watched || []).includes(lesson.id);
+  const progress = Math.round(((watched || []).length / lessons.length) * 100);
 
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [iframeError, setIframeError] = useState(false);

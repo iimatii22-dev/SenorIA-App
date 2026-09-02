@@ -22,8 +22,11 @@ export default function App() {
       const saved = localStorage.getItem(STATE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Ensure all properties exist in case of old or corrupted data
-        return { ...defaultState, ...parsed };
+        const merged = { ...defaultState, ...parsed };
+        if (!Array.isArray(merged.completedLessonIds)) {
+          merged.completedLessonIds = [];
+        }
+        return merged;
       }
     } catch {
       // Ignored
@@ -35,12 +38,13 @@ export default function App() {
       const oldWatched = sessionStorage.getItem('watchedLessons');
       if (oldName || oldWatched) {
         const parsedWatched = oldWatched ? JSON.parse(oldWatched) : [];
+        const safeWatched = Array.isArray(parsedWatched) ? parsedWatched : [];
         return {
           ...defaultState,
           userName: oldName || '',
-          completedLessonIds: parsedWatched,
-          clubUnlocked: parsedWatched.length === lessons.length,
-          lastLessonId: parsedWatched.length > 0 ? parsedWatched[parsedWatched.length - 1] : null,
+          completedLessonIds: safeWatched,
+          clubUnlocked: safeWatched.length === lessons.length,
+          lastLessonId: safeWatched.length > 0 ? safeWatched[safeWatched.length - 1] : null,
           onboardingCompleted: !!oldName
         };
       }
