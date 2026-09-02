@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { TopBar, BottomNav } from './components';
 import { Onboarding, Splash, SkoolUpsell, Profile, FAQ } from './views';
 import { Home, CourseList, VideoPlayer } from './course';
-import { ViewState, AppState, GreetingPreference } from './types';
+import { ViewState, AppState } from './types';
 import { Crown } from 'lucide-react';
 import { lessons } from './data';
 
@@ -10,7 +10,6 @@ const STATE_KEY = 'senoria_app_state_v1';
 
 const defaultState: AppState = {
   userName: '',
-  greetingPreference: 'neutral',
   completedLessonIds: [],
   clubUnlocked: false,
   lastLessonId: null,

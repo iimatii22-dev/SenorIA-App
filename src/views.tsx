@@ -1,8 +1,8 @@
 import { CheckCircle2, ArrowRight, HelpCircle, Crown, Layers, Megaphone, MessageCircle, Wrench, RefreshCcw, ChevronLeft, Plus, Minus, Database, Rocket, Users, Download } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { lessons } from './data';
 import { TopHat, GoldParticles } from './components';
-import { ViewState, GreetingPreference, AppState } from './types';
+import { ViewState, AppState } from './types';
 
 // Add type for beforeinstallprompt event
 interface BeforeInstallPromptEvent extends Event {
